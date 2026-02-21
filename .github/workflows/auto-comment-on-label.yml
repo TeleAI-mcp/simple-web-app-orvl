@@ -1,0 +1,36 @@
+name: Auto Comment on Issue Label
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  comment-on-label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Check label and comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const label = context.payload.label.name;
+            const issueNumber = context.payload.issue.number;
+            let comment = '';
+
+            if (label === 'feature') {
+              comment = 'Thank you for the feature request. We will consider including this in a future release.';
+            } else if (label === 'bug') {
+              comment = 'Thank you for reporting this bug. Our team will investigate and fix it.';
+            } else if (label === 'completed') {
+              comment = 'This issue has been resolved. Thank you for your contribution!';
+            }
+
+            if (comment) {
+              github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber,
+                body: comment
+              });
+            }
